@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oratoria 80/20</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ─── TOKENS ─── */
+  :root {
+    /* Light — Apple HIG */
+    --bg:               #f5f5f7;
+    --bg-elevated:      #ffffff;
+    --surface:          rgba(0,0,0,0.04);
+    --surface-hover:    rgba(0,0,0,0.06);
+    --border:           rgba(0,0,0,0.08);
+    --border-strong:    rgba(0,0,0,0.16);
+    --text:             #1d1d1f;
+    --text-secondary:   #6e6e73;
+    --text-tertiary:    #aeaeb2;
+    --accent:           #0071e3;
+    --accent-soft:      rgba(0,113,227,0.10);
+    --accent-hover:     #0077ed;
+    --green:            #34c759;
+    --green-soft:       rgba(52,199,89,0.10);
+    --yellow-bg:        rgba(255,149,0,0.08);
+    --yellow-border:    rgba(255,149,0,0.20);
+    --yellow-text:      #bf5900;
+    --shadow-sm:        0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md:        0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --radius:           18px;
+    --radius-sm:        12px;
+    --radius-xs:        8px;
+    --toggle-track:     rgba(0,0,0,0.10);
+    --toggle-thumb:     #ffffff;
+    --ambient-color:    rgba(0,113,227,0.08);
+    --gradient-hero:    linear-gradient(135deg, #0071e3 0%, #5856d6 50%, #af52de 100%);
+    --progress-track:   rgba(0,0,0,0.08);
+    --day-num-bg:       rgba(0,0,0,0.05);
+    --step-bullet-bg:   rgba(0,113,227,0.10);
+    --step-bullet-border: rgba(0,113,227,0.20);
+  }
+
+  [data-theme="dark"] {
+    --bg:               #000000;
+    --bg-elevated:      #1c1c1e;
+    --surface:          rgba(255,255,255,0.05);
+    --surface-hover:    rgba(255,255,255,0.08);
+    --border:           rgba(255,255,255,0.10);
+    --border-strong:    rgba(255,255,255,0.18);
+    --text:             #f5f5f7;
+    --text-secondary:   rgba(245,245,247,0.55);
+    --text-tertiary:    rgba(245,245,247,0.35);
+    --accent:           #0a84ff;
+    --accent-soft:      rgba(10,132,255,0.15);
+    --accent-hover:     #409cff;
+    --green:            #30d158;
+    --green-soft:       rgba(48,209,88,0.12);
+    --yellow-bg:        rgba(255,214,10,0.06);
+    --yellow-border:    rgba(255,214,10,0.15);
+    --yellow-text:      rgba(255,214,10,0.85);
+    --shadow-sm:        none;
+    --shadow-md:        none;
+    --toggle-track:     rgba(255,255,255,0.12);
+    --toggle-thumb:     #ffffff;
+    --ambient-color:    rgba(10,132,255,0.12);
+    --gradient-hero:    linear-gradient(135deg, #0a84ff 0%, #5e5ce6 50%, #bf5af2 100%);
+    --progress-track:   rgba(255,255,255,0.08);
+    --day-num-bg:       rgba(255,255,255,0.06);
+    --step-bullet-bg:   rgba(10,132,255,0.15);
+    --step-bullet-border: rgba(10,132,255,0.25);
+  }
+
+  /* ─── RESET ─── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.35s ease, color 0.35s ease;
+  }
+
+  /* ─── AMBIENT GLOW ─── */
+  .ambient {
+    position: fixed; top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 500px;
+    background: radial-gradient(ellipse, var(--ambient-color) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+    transition: background 0.35s ease;
+  }
+
+  /* ─── THEME TOGGLE ─── */
+  .theme-toggle {
+    position: fixed; top: 16px; right: 16px; z-index: 100;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 12px 6px 8px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    user-select: none;
+  }
+  .theme-toggle:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+  .theme-toggle:active { transform: scale(0.97); }
+
+  .toggle-track {
+    width: 36px; height: 20px;
+    background: var(--toggle-track);
+    border-radius: 100px;
+    position: relative;
+    transition: background 0.25s ease;
+    flex-shrink: 0;
+  }
+  [data-theme="dark"] .toggle-track { background: var(--accent); }
+
+  .toggle-thumb {
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--toggle-thumb);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+  [data-theme="dark"] .toggle-thumb { transform: translateX(16px); }
+
+  .toggle-icon { font-size: 13px; line-height: 1; }
+  .toggle-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); letter-spacing: -0.2px; }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative; z-index: 1;
+    padding: 80px 24px 40px;
+    text-align: center;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(0,113,227,0.18);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 11px; font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.5px; text-transform: uppercase;
+    margin-bottom: 20px;
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+  }
+  [data-theme="dark"] .hero-eyebrow { border-color: rgba(10,132,255,0.25); }
+
+  .hero h1 {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    font-size: clamp(2.6rem, 9vw, 3.8rem);
+    font-weight: 700; letter-spacing: -2px; line-height: 1.04;
+  }
+  .hero h1 .gradient {
+    background: var(--gradient-hero);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    transition: background 0.35s;
+  }
+  .hero-sub {
+    margin-top: 16px; font-size: 17px;
+    color: var(--text-secondary); font-weight: 400; line-height: 1.55;
+    max-width: 340px; margin-left: auto; margin-right: auto;
+  }
+
+  /* ─── STATS ─── */
+  .stats {
+    display: flex; justify-content: center;
+    margin: 32px 24px 0;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    animation: fadeUp 0.8s 0.1s ease both;
+    transition: background 0.35s, border-color 0.35s;
+  }
+  .stat { flex: 1; padding: 18px 12px; text-align: center; border-right: 1px solid var(--border); transition: border-color 0.35s; }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .stat-label { font-size: 11px; color: var(--text-tertiary); margin-top: 3px; font-weight: 500; letter-spacing: 0.2px; }
+
+  /* ─── PROGRESS ─── */
+  .progress-card {
+    margin: 16px 24px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    animation: fadeUp 0.8s 0.15s ease both;
+    transition: background 0.35s, border-color 0.35s;
+  }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .progress-count { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .progress-track { height: 5px; background: var(--progress-track); border-radius: 99px; overflow: hidden; transition: background 0.35s; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #af52de); border-radius: 99px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+
+  /* ─── TABS ─── */
+  .tabs-wrap { padding: 0 24px; margin-bottom: 6px; animation: fadeUp 0.8s 0.2s ease both; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0; padding: 8px 16px; border-radius: 100px;
+    font-size: 13px; font-weight: 500; color: var(--text-secondary);
+    cursor: pointer; border: 1px solid transparent;
+    transition: all 0.2s ease; white-space: nowrap; background: transparent;
+  }
+  .tab.active { background: var(--accent); color: white; font-weight: 600; border-color: transparent; }
+  .tab:not(.active):hover { background: var(--surface-hover); border-color: var(--border); color: var(--text); }
+
+  /* ─── WEEK CONTENT ─── */
+  .week-content { display: none; }
+  .week-content.active { display: block; }
+
+  .week-header { padding: 20px 24px 8px; }
+  .week-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .week-chip {
+    font-size: 11px; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(0,113,227,0.15);
+    padding: 3px 10px; border-radius: 100px; letter-spacing: 0.3px;
+    transition: all 0.35s;
+  }
+  [data-theme="dark"] .week-chip { border-color: rgba(10,132,255,0.2); }
+  .week-title { font-size: 28px; font-weight: 700; letter-spacing: -0.8px; line-height: 1.2; }
+  .week-sub { margin-top: 6px; font-size: 14px; color: var(--text-secondary); line-height: 1.55; }
+
+  /* ─── SKILL CARD ─── */
+  .week-skill-card {
+    margin: 14px 24px 4px;
+    background: linear-gradient(135deg, var(--accent-soft), rgba(88,86,214,0.06));
+    border: 1px solid rgba(0,113,227,0.14);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+    transition: background 0.35s, border-color 0.35s;
+  }
+  [data-theme="dark"] .week-skill-card {
+    background: linear-gradient(135deg, rgba(10,132,255,0.10), rgba(94,92,230,0.08));
+    border-color: rgba(10,132,255,0.2);
+  }
+  .skill-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .skill-label { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; }
+  .skill-text { font-size: 13px; color: var(--text-secondary); line-height: 1.45; }
+
+  /* ─── DAYS ─── */
+  .days { padding: 8px 24px 32px; display: flex; flex-direction: column; gap: 10px; }
+
+  .day-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s ease, background 0.35s ease, box-shadow 0.2s ease;
+    animation: fadeUp 0.4s ease both;
+  }
+  .day-card:nth-child(1){animation-delay:.05s} .day-card:nth-child(2){animation-delay:.1s}
+  .day-card:nth-child(3){animation-delay:.15s} .day-card:nth-child(4){animation-delay:.2s}
+  .day-card:nth-child(5){animation-delay:.25s} .day-card:nth-child(6){animation-delay:.3s}
+  .day-card:nth-child(7){animation-delay:.35s}
+  .day-card.done { background: var(--green-soft); border-color: rgba(52,199,89,0.20); }
+  [data-theme="dark"] .day-card.done { border-color: rgba(48,209,88,0.20); }
+  .day-card:not(.done):hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+
+  .day-header {
+    display: flex; align-items: center; padding: 15px 16px;
+    cursor: pointer; user-select: none; gap: 13px;
+  }
+  .day-number {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--day-num-bg); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--text-secondary);
+    flex-shrink: 0; transition: all 0.2s;
+  }
+  .day-card.done .day-number { background: var(--green); border-color: transparent; color: #fff; font-size: 15px; }
+  [data-theme="dark"] .day-card.done .day-number { color: #000; }
+  .day-info { flex: 1; min-width: 0; }
+  .day-name { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .day-card.done .day-name { color: var(--green); }
+  .day-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .day-time { font-size: 12px; color: var(--text-tertiary); font-weight: 500; }
+  .day-chevron { color: var(--text-tertiary); font-size: 11px; flex-shrink: 0; transition: transform 0.25s cubic-bezier(0.4,0,0.2,1); }
+  .day-card.open .day-chevron { transform: rotate(180deg); }
+
+  .day-body { display: none; padding: 0 16px 16px; border-top: 1px solid var(--border); transition: border-color 0.35s; }
+  .day-card.open .day-body { display: block; }
+
+  /* ─── STEPS ─── */
+  .steps-wrap { padding-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .step-bullet {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--step-bullet-bg); border: 1px solid var(--step-bullet-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: var(--accent);
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .step-body { flex: 1; }
+  .step-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .step-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .step-tip {
+    margin-top: 9px; padding: 9px 12px;
+    background: var(--yellow-bg); border: 1px solid var(--yellow-border);
+    border-radius: var(--radius-xs); font-size: 12px; color: var(--yellow-text); line-height: 1.55;
+    transition: background 0.35s, border-color 0.35s, color 0.35s;
+  }
+  .step-tip::before { content: "✦  "; font-size: 9px; }
+
+  /* ─── DONE BUTTON ─── */
+  .done-btn {
+    width: 100%; margin-top: 16px; padding: 13px;
+    background: var(--accent); color: white; border: none;
+    border-radius: var(--radius-sm); font-family: inherit;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    -webkit-appearance: none;
+    letter-spacing: -0.2px;
+  }
+  .done-btn:hover { background: var(--accent-hover); }
+  .done-btn:active { transform: scale(0.98); opacity: 0.85; }
+  .day-card.done .done-btn { background: var(--green); color: #fff; }
+  [data-theme="dark"] .day-card.done .done-btn { color: #000; }
+
+  /* ─── PRINCIPLES ─── */
+  .principles { padding: 0 24px 56px; }
+  .section-label {
+    font-size: 11px; font-weight: 700; color: var(--text-tertiary);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 14px; padding-top: 8px; padding-left: 2px;
+  }
+  .principles-grid { display: flex; flex-direction: column; gap: 8px; }
+  .p-card {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 16px;
+    display: flex; gap: 14px; align-items: flex-start;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.35s;
+  }
+  .p-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+  .p-icon { font-size: 22px; flex-shrink: 0; }
+  .p-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .p-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+
+  .divider { height: 1px; background: var(--border); margin: 0 24px 24px; transition: background 0.35s; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── STRONG TAGS inherit text color ─── */
+  strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<!-- TOGGLE BUTTON -->
+<button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+  <div class="toggle-track">
+    <div class="toggle-thumb"></div>
+  </div>
+  <span class="toggle-icon" id="toggle-icon">☀️</span>
+  <span class="toggle-label" id="toggle-label">Claro</span>
+</button>
+
+<div class="hero">
+  <div class="hero-eyebrow">⚡ Principio de Pareto</div>
+  <h1>Oratoria<br><span class="gradient">80/20</span></h1>
+  <p class="hero-sub">El 20% de habilidades que produce el 80% del impacto. De cero, en 28 días.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num">28</div><div class="stat-label">Días</div></div>
+  <div class="stat"><div class="stat-num">15<span style="font-size:14px;font-weight:500">min</span></div><div class="stat-label">Al día</div></div>
+  <div class="stat"><div class="stat-num">4</div><div class="stat-label">Semanas</div></div>
+  <div class="stat"><div class="stat-num">5</div><div class="stat-label">Skills</div></div>
+</div>
+
+<div class="progress-card">
+  <div class="progress-header">
+    <div class="progress-title">Tu progreso</div>
+    <div class="progress-count" id="progress-text">0 de 28 días</div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <div class="tab active" onclick="showWeek(0)">Semana 1</div>
+    <div class="tab" onclick="showWeek(1)">Semana 2</div>
+    <div class="tab" onclick="showWeek(2)">Semana 3</div>
+    <div class="tab" onclick="showWeek(3)">Semana 4</div>
+  </div>
+</div>
+
+<!-- SEMANA 1 -->
+<div class="week-content active" id="week-0">
+  <div class="week-header">
+    <div class="week-meta"><span class="week-chip">Semana 1 · Fundamentos</span></div>
+    <div class="week-title">Tu voz<br>y tu cuerpo</div>
+    <div class="week-sub">Antes de hablar bien, hay que escucharse. Empezamos con los cimientos físicos.</div>
+  </div>
+  <div class="week-skill-card">
+    <div class="skill-icon">🎯</div>
+    <div><div class="skill-label">Habilidad 80/20</div><div class="skill-text">Proyección de voz y postura. Son la base de todo lo demás. Sin ellas, nada funciona.</div></div>
+  </div>
+  <div class="days">
+    <div class="day-card" id="day-0">
+      <div class="day-header" onclick="toggleDay(0)"><div class="day-number">01</div><div class="day-info"><div class="day-name">Grábate hablando</div><div class="day-meta"><span class="day-time">10 min · Diagnóstico</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Prepara el móvil (2 min)</div><div class="step-desc">Colócalo frente a ti, de pie. Que capture tu cuerpo completo si puedes.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Habla 2 minutos sin parar</div><div class="step-desc">Tema libre: tu día, el running, lo que quieras. Solo fluye sin pensar en hacerlo bien.<div class="step-tip">No edites, no pares. El objetivo es tener material de diagnóstico.</div></div></div></div>
+        <div class="step"><div class="step-bullet">3</div><div class="step-body"><div class="step-title">Revisa con 3 ojos (6 min)</div><div class="step-desc">¿Se entiende? ¿Miras a cámara? ¿Tu postura transmite seguridad o encogimiento?<div class="step-tip">No juzgues cómo suenas. Solo observa patrones.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(0)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-1">
+      <div class="day-header" onclick="toggleDay(1)"><div class="day-number">02</div><div class="day-info"><div class="day-name">Respiración diafragmática</div><div class="day-meta"><span class="day-time">10 min · Técnica</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Aprende la respiración (5 min)</div><div class="step-desc">Pon una mano en el pecho y otra en el abdomen. Inhala 4 segundos — solo debe moverse la de abajo. Exhala 6 segundos. Repite 5 veces.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Habla en cada exhalación</div><div class="step-desc">Inhala. Al exhalar, di una frase corta con voz firme. Repite con frases propias.<div class="step-tip">El aire es la gasolina de tu voz. Sin él, se apaga o tiembla.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(1)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-2">
+      <div class="day-header" onclick="toggleDay(2)"><div class="day-number">03</div><div class="day-info"><div class="day-name">La postura del orador</div><div class="day-meta"><span class="day-time">12 min · Cuerpo</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Posición base (3 min)</div><div class="step-desc">Pies a la altura de hombros. Rodillas sin bloquear. Espalda recta, hombros atrás y abajo. Barbilla paralela al suelo.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Power pose silenciosa (2 min)</div><div class="step-desc">Mantén esa postura frente al espejo. Sin hablar. Habitúate a ocupar espacio.<div class="step-tip">Una buena postura literalmente te hace sentir más seguro.</div></div></div></div>
+        <div class="step"><div class="step-bullet">3</div><div class="step-body"><div class="step-title">Habla 2 minutos en posición</div><div class="step-desc">Mismo ejercicio del día 1, pero consciente de tu postura. Si la pierdes, corrígela sin parar de hablar.</div></div></div>
+      </div><button class="done-btn" onclick="markDone(2)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-3">
+      <div class="day-header" onclick="toggleDay(3)"><div class="day-number">04</div><div class="day-info"><div class="day-name">El poder de las pausas</div><div class="day-meta"><span class="day-time">10 min · Silencio</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Entiende por qué (2 min)</div><div class="step-desc">Los novatos llenan los silencios con "ehhh". La pausa intencional transmite control y da peso a lo que dices.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Ejercicio de pausa (8 min)</div><div class="step-desc">Habla 2 minutos. Cada vez que sientas el impulso de decir "ehh", para. Cuenta 2 segundos. Luego continúa.<div class="step-tip">2 segundos de silencio se sienten eternos para ti, pero para el oyente suenan a confianza.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(3)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-4">
+      <div class="day-header" onclick="toggleDay(4)"><div class="day-number">05</div><div class="day-info"><div class="day-name">Proyecta tu voz</div><div class="day-meta"><span class="day-time">12 min · Proyección</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Calentamiento vocal (3 min)</div><div class="step-desc">Vibra los labios (como un motor). Di "mmmmmm" subiendo y bajando el tono. Termina con "ma-me-mi-mo-mu" articulando fuerte.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Habla a la pared del fondo (9 min)</div><div class="step-desc">Imagina que alguien está al otro lado de la habitación. Habla para que te oiga, proyectando desde el abdomen, no forzando la garganta.<div class="step-tip">Si cansa la garganta, estás gritando. Si cansa el abdomen, estás proyectando correctamente.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(4)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-5">
+      <div class="day-header" onclick="toggleDay(5)"><div class="day-number">06</div><div class="day-info"><div class="day-name">Repaso + mini-discurso</div><div class="day-meta"><span class="day-time">15 min · Integración</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Warmup completo (3 min)</div><div class="step-desc">Respiración diafragmática (1 min) + calentamiento vocal (1 min) + postura base (1 min).</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Mini-discurso de 2 minutos</div><div class="step-desc">Tema: "Por qué empecé a correr". Postura, respiración, pausas y proyección. Grábate. Repite una vez.<div class="step-tip">No busques perfección. Busca notar la diferencia con el día 1.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(5)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-6">
+      <div class="day-header" onclick="toggleDay(6)"><div class="day-number">07</div><div class="day-info"><div class="day-name">Descanso activo</div><div class="day-meta"><span class="day-time">5 min · Reflexión</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Reflexión de la semana</div><div class="step-desc">Mira el vídeo del día 1 y el del día 6. ¿Qué cambió? Escribe 2 cosas que mejoraron y 1 en la que seguir trabajando.<div class="step-tip">El progreso en oratoria es más fácil de ver que de sentir. Por eso los vídeos son clave.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(6)">Marcar como completado</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEMANA 2 -->
+<div class="week-content" id="week-1">
+  <div class="week-header">
+    <div class="week-meta"><span class="week-chip">Semana 2 · Estructura</span></div>
+    <div class="week-title">Claridad<br>y mensaje</div>
+    <div class="week-sub">La gente no recuerda lo que dijiste, recuerda cómo lo ordenaste.</div>
+  </div>
+  <div class="week-skill-card">
+    <div class="skill-icon">🏗️</div>
+    <div><div class="skill-label">Habilidad 80/20</div><div class="skill-text">Estructura PAS — Problema → Agitación → Solución. Una fórmula que funciona para todo: presentaciones, reels, conversaciones.</div></div>
+  </div>
+  <div class="days">
+    <div class="day-card" id="day-7">
+      <div class="day-header" onclick="toggleDay(7)"><div class="day-number">08</div><div class="day-info"><div class="day-name">La fórmula PAS</div><div class="day-meta"><span class="day-time">10 min · Estructura</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Aprende la estructura (3 min)</div><div class="step-desc"><strong>Problema:</strong> nombra algo con lo que tu audiencia se identifique. <strong>Agitación:</strong> hazlo más vívido. <strong>Solución:</strong> ofrece la salida.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Practica con running (7 min)</div><div class="step-desc">Usa PAS para hablar de "por qué la gente abandona correr al mes de empezar". Hazlo 2 veces, mejorando la segunda.<div class="step-tip">PAS funciona porque conecta emocionalmente antes de dar información.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(7)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-8">
+      <div class="day-header" onclick="toggleDay(8)"><div class="day-number">09</div><div class="day-info"><div class="day-name">La frase de apertura</div><div class="day-meta"><span class="day-time">10 min · Gancho</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">3 tipos de apertura ganadora (3 min)</div><div class="step-desc"><strong>Pregunta:</strong> "¿Alguna vez te has sentido...?" &nbsp;<strong>Dato:</strong> "El 80% abandona antes de 3 meses." &nbsp;<strong>Historia:</strong> "Hace dos años no podía correr 5 minutos."</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Crea y practica tus 3 aperturas</div><div class="step-desc">Escribe una de cada tipo con un tema tuyo. Di cada una en voz alta 2 veces, con confianza y pausa después.<div class="step-tip">Los primeros 10 segundos deciden si te escuchan o no. Ensáyalos más que el resto.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(8)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-9">
+      <div class="day-header" onclick="toggleDay(9)"><div class="day-number">10</div><div class="day-info"><div class="day-name">Habla en 3 puntos</div><div class="day-meta"><span class="day-time">12 min · Regla del 3</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">La regla del 3 (2 min)</div><div class="step-desc">El cerebro procesa y recuerda mejor los grupos de 3. "Hay 3 razones por las que..." te da estructura automática y credibilidad.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Improv en 3 puntos (10 min)</div><div class="step-desc">Elige un tema. Di: "Hay 3 cosas que debes saber sobre X." Desarrolla cada punto en 1-2 frases. Grábate. Repite con otro tema.<div class="step-tip">No importa si los puntos no son perfectos. Importa que suenen estructurados.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(9)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-10">
+      <div class="day-header" onclick="toggleDay(10)"><div class="day-number">11</div><div class="day-info"><div class="day-name">El cierre que impacta</div><div class="day-meta"><span class="day-time">10 min · Cierre</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Nunca termines con "nada más" (3 min)</div><div class="step-desc">Un cierre fuerte tiene: resumen en 1 frase + reflexión o llamada a la acción memorable. Los cierres débiles borran todo lo bueno anterior.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Practica 3 cierres (7 min)</div><div class="step-desc">Para el tema que usaste con PAS, crea 3 cierres distintos en voz alta. El mejor, repítelo lento con pausa final y contacto visual directo.<div class="step-tip">La última frase debe poder decirse despacio. Eso es lo que se recuerda.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(10)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-11">
+      <div class="day-header" onclick="toggleDay(11)"><div class="day-number">12</div><div class="day-info"><div class="day-name">Discurso completo PAS</div><div class="day-meta"><span class="day-time">15 min · Integración</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Prepara el esquema (3 min)</div><div class="step-desc">Elige un tema de fitness. Solo palabras clave en papel: Apertura → PAS → 3 puntos → Cierre.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Grábate 2 veces (12 min)</div><div class="step-desc">Primera toma: suéltalo. Segunda: aplica todo lo aprendido. Compara ambas.<div class="step-tip">La segunda toma siempre es mejor. Por eso los grandes oradores ensayan sin parar.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(11)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-12">
+      <div class="day-header" onclick="toggleDay(12)"><div class="day-number">13</div><div class="day-info"><div class="day-name">Storytelling básico</div><div class="day-meta"><span class="day-time">12 min · Historias</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">La mini-historia en 3 frases (4 min)</div><div class="step-desc"><strong>Situación:</strong> "Hace X tiempo yo..." &nbsp;<strong>Conflicto:</strong> "Pero entonces..." &nbsp;<strong>Resolución:</strong> "Hasta que decidí / descubrí..."</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Cuenta 2 historias tuyas (8 min)</div><div class="step-desc">Una sobre running, otra sobre alimentación. Sé concreto: nombres, fechas, sensaciones. Nada de genéricos.<div class="step-tip">Las historias específicas conectan más que los consejos generales. Cuanto más tuya, mejor.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(12)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-13">
+      <div class="day-header" onclick="toggleDay(13)"><div class="day-number">14</div><div class="day-info"><div class="day-name">Descanso activo</div><div class="day-meta"><span class="day-time">5 min · Observación</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Escucha a un buen orador</div><div class="step-desc">Busca un TED Talk corto o un reel que admires. Observa solo UNA cosa: cómo estructura y cómo abre y cierra.<div class="step-tip">No copies el estilo, absorbe la lógica.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(13)">Marcar como completado</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEMANA 3 -->
+<div class="week-content" id="week-2">
+  <div class="week-header">
+    <div class="week-meta"><span class="week-chip">Semana 3 · Presencia</span></div>
+    <div class="week-title">Conexión<br>y carisma</div>
+    <div class="week-sub">La técnica es necesaria, pero la conexión emocional es lo que hace que te recuerden.</div>
+  </div>
+  <div class="week-skill-card">
+    <div class="skill-icon">👁️</div>
+    <div><div class="skill-label">Habilidad 80/20</div><div class="skill-text">Contacto visual real y lenguaje corporal. El 55% del mensaje lo da tu cuerpo, no tus palabras.</div></div>
+  </div>
+  <div class="days">
+    <div class="day-card" id="day-14">
+      <div class="day-header" onclick="toggleDay(14)"><div class="day-number">15</div><div class="day-info"><div class="day-name">Contacto visual con cámara</div><div class="day-meta"><span class="day-time">10 min · Mirada</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">El error más común (2 min)</div><div class="step-desc">La mayoría mira el script, el suelo, o "al vacío". Para vídeo: la cámara es tu único oyente. El ojo nota inmediatamente si no le miras.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Ejercicio de fijación (8 min)</div><div class="step-desc">Habla 2 minutos mirando directamente al objetivo. Cada vez que desvíes la mirada, vuelve. Sin notas. Si no sabes qué decir, pausa y sigue.<div class="step-tip">El contacto visual comunica: "Esto te lo digo a ti." Es la diferencia entre hablar y conectar.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(14)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-15">
+      <div class="day-header" onclick="toggleDay(15)"><div class="day-number">16</div><div class="day-info"><div class="day-name">Gestos que refuerzan</div><div class="day-meta"><span class="day-time">12 min · Lenguaje corporal</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Zona de gesticulación (3 min)</div><div class="step-desc">Las manos entre cintura y hombros. Por debajo: nerviosismo. Por encima: exagerado. Practica frente al espejo.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">3 gestos básicos (9 min)</div><div class="step-desc"><strong>Enumerar</strong> (dedos) · <strong>Enfatizar</strong> (palma abierta al dar un punto clave) · <strong>Incluir</strong> (ambas manos abiertas hacia la cámara).<div class="step-tip">Los gestos que acompañan lo que dices amplifican. Los que no, distraen.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(15)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-16">
+      <div class="day-header" onclick="toggleDay(16)"><div class="day-number">17</div><div class="day-info"><div class="day-name">Variación de tono y ritmo</div><div class="day-meta"><span class="day-time">12 min · Voz</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">El peligro del monótono (2 min)</div><div class="step-desc">Lee algo en voz alta completamente plano, sin cambiar tono ni velocidad. Nota cómo adormece. Eso es lo que evitamos.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Acelera y desacelera (10 min)</div><div class="step-desc">Rápido en el contexto, lento en las frases clave. Sube el tono en preguntas, bájalo en afirmaciones contundentes.<div class="step-tip">La variación de ritmo es lo que hace que una historia sea emocionante o aburrida.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(16)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-17">
+      <div class="day-header" onclick="toggleDay(17)"><div class="day-number">18</div><div class="day-info"><div class="day-name">Habla con emoción genuina</div><div class="day-meta"><span class="day-time">10 min · Autenticidad</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">La emoción primero (3 min)</div><div class="step-desc">Antes de hablar sobre un tema, conéctate con cómo te hace sentir. Si hablas de running sin sentirlo, la audiencia tampoco lo siente.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Tu "por qué" en 2 minutos (7 min)</div><div class="step-desc">Habla de por qué te importa el fitness y el running de verdad. Sin estructura previa. Honesto y personal. Grábalo.<div class="step-tip">La autenticidad no se practica, se permite. Cuando eres real, conectas aunque cometas errores.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(17)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-18">
+      <div class="day-header" onclick="toggleDay(18)"><div class="day-number">19</div><div class="day-info"><div class="day-name">Improv: tema sorpresa</div><div class="day-meta"><span class="day-time">12 min · Improv</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Rueda de temas al azar (12 min)</div><div class="step-desc">Palabras: <em>descanso, lesión, mañana fría, primer kilómetro, báscula</em>. Para cada una, habla 90 segundos sin parar, con estructura, gestos y contacto visual.<div class="step-tip">La improvisación bien practicada no es improvisar — es tener tan internalizados los patrones que salen solos.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(18)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-19">
+      <div class="day-header" onclick="toggleDay(19)"><div class="day-number">20</div><div class="day-info"><div class="day-name">Discurso de 3 minutos</div><div class="day-meta"><span class="day-time">15 min · Integración</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Prepara (5 min)</div><div class="step-desc">Apertura fuerte → PAS → 3 puntos → cierre con impacto. Solo esquema en papel.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Grábate sin parar (10 min)</div><div class="step-desc">3 minutos con todo lo aprendido. Anota 2 victorias y 1 área de mejora para la semana 4.</div></div></div>
+      </div><button class="done-btn" onclick="markDone(19)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-20">
+      <div class="day-header" onclick="toggleDay(20)"><div class="day-number">21</div><div class="day-info"><div class="day-name">Descanso activo</div><div class="day-meta"><span class="day-time">5 min · Comparación</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Semana 1 vs Semana 3</div><div class="step-desc">Pon lado a lado el vídeo del día 1 y el de ayer. Escribe lo que ves. El progreso va a ser evidente.<div class="step-tip">Ese momentum es el combustible para la semana final.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(20)">Marcar como completado</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEMANA 4 -->
+<div class="week-content" id="week-3">
+  <div class="week-header">
+    <div class="week-meta"><span class="week-chip">Semana 4 · Exposición</span></div>
+    <div class="week-title">Fuego real<br>y hábito</div>
+    <div class="week-sub">Todo lo aprendido se convierte en hábito con práctica de alto impacto.</div>
+  </div>
+  <div class="week-skill-card">
+    <div class="skill-icon">🔥</div>
+    <div><div class="skill-label">Habilidad 80/20</div><div class="skill-text">Exposición real + iteración rápida. No hay sustituto para hablar delante de alguien. El miedo se rompe con acción repetida.</div></div>
+  </div>
+  <div class="days">
+    <div class="day-card" id="day-21">
+      <div class="day-header" onclick="toggleDay(21)"><div class="day-number">22</div><div class="day-info"><div class="day-name">Habla a alguien de verdad</div><div class="day-meta"><span class="day-time">10 min · Audiencia real</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Primera audiencia real</div><div class="step-desc">Elige a alguien de confianza. Cuéntale algo sobre fitness usando PAS. Solo 2-3 minutos. Pídele feedback: "¿Qué fue lo más claro? ¿Qué no entendiste?"<div class="step-tip">Hablar a una persona real activa nervios diferentes a la cámara. Superarlos es el salto definitivo.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(21)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-22">
+      <div class="day-header" onclick="toggleDay(22)"><div class="day-number">23</div><div class="day-info"><div class="day-name">Reel de 60 segundos</div><div class="day-meta"><span class="day-time">15 min · Instagram</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">El formato Instagram (3 min)</div><div class="step-desc">60 seg: Gancho (0-5s) → Valor o historia (5-50s) → CTA (50-60s). Sin intro larga. Sin "hola soy…". Directo al grano.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Graba 3 takes (12 min)</div><div class="step-desc">Take 1: suéltalo. Take 2: corrige. Take 3: sin mirar las anteriores, confianza total. Usa el mejor.<div class="step-tip">El take 3 suele ser el mejor: ya no tienes miedo pero tampoco estás rígido.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(22)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-23">
+      <div class="day-header" onclick="toggleDay(23)"><div class="day-number">24</div><div class="day-info"><div class="day-name">Manejo de bloqueos</div><div class="day-meta"><span class="day-time">10 min · Rescate</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">3 técnicas de rescate (3 min)</div><div class="step-desc"><strong>1)</strong> Repite la última frase con otras palabras. &nbsp;<strong>2)</strong> "Y esto me lleva a algo importante…" &nbsp;<strong>3)</strong> Pausa larga + respira + retoma.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Practica el bloqueo intencionado</div><div class="step-desc">Habla sobre un tema. En algún momento párate a propósito, quédate "en blanco" 3 segundos, y usa una técnica para continuar. Hazlo 3 veces.<div class="step-tip">El orador que sabe recuperarse parece más profesional que el que nunca falla.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(23)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-24">
+      <div class="day-header" onclick="toggleDay(24)"><div class="day-number">25</div><div class="day-info"><div class="day-name">Discurso de 5 minutos</div><div class="day-meta"><span class="day-time">15 min · Nivel avanzado</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Tu mayor discurso hasta ahora</div><div class="step-desc">Tema libre. Empieza con 3 minutos, luego amplía a 5 con más desarrollo y una historia personal. Una sola toma final.<div class="step-tip">5 minutos bien estructurados convierten a cualquier persona en un comunicador sólido.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(24)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-25">
+      <div class="day-header" onclick="toggleDay(25)"><div class="day-number">26</div><div class="day-info"><div class="day-name">Tu rutina post-programa</div><div class="day-meta"><span class="day-time">10 min · Hábito</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">El sistema de mantenimiento</div><div class="step-desc"><strong>Diario (5 min):</strong> 1 tema al azar, 90 seg sin parar. &nbsp;<strong>Semanal (15 min):</strong> 1 discurso completo grabado. &nbsp;<strong>Mensual:</strong> revisión de vídeos y ajuste.<div class="step-tip">La oratoria es como el running: si paras, regresas. Si entrenas poco y constante, creces para siempre.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(25)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-26">
+      <div class="day-header" onclick="toggleDay(26)"><div class="day-number">27</div><div class="day-info"><div class="day-name">Tu primer contenido real</div><div class="day-meta"><span class="day-time">15 min · Publicar</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">Graba para publicar</div><div class="step-desc">Crea el contenido que llevarías a tu Instagram hoy. Reel de 60 seg o historia. Graba hasta tener un take del que estés orgulloso. No tiene que ser perfecto — tiene que ser tuyo.<div class="step-tip">Publicar es el mayor acelerador de oratoria que existe. El feedback real supera cualquier ejercicio.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(26)">Marcar como completado</button></div>
+    </div>
+    <div class="day-card" id="day-27">
+      <div class="day-header" onclick="toggleDay(27)"><div class="day-number">🏁</div><div class="day-info"><div class="day-name">Día 28 · Celebración</div><div class="day-meta"><span class="day-time">15 min · Final</span></div></div><div class="day-chevron">▾</div></div>
+      <div class="day-body"><div class="steps-wrap">
+        <div class="step"><div class="step-bullet">1</div><div class="step-body"><div class="step-title">El vídeo de cierre (10 min)</div><div class="step-desc">Grábate hablando libre, sin preparación, sobre lo que aprendiste en estas 4 semanas. No es un ejercicio — es tu prueba de nivel real.</div></div></div>
+        <div class="step"><div class="step-bullet">2</div><div class="step-body"><div class="step-title">Día 1 vs Día 28 (5 min)</div><div class="step-desc">Pon los dos vídeos juntos. Escucha la diferencia en voz, estructura, seguridad y presencia. Ese cambio eres tú después de 28 días.<div class="step-tip">Has completado más entrenamiento de oratoria que el 95% de la gente. Ahora es un hábito.</div></div></div></div>
+      </div><button class="done-btn" onclick="markDone(27)">🎉 Completar el programa</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+<div class="principles">
+  <div class="section-label">El 20% que genera el 80%</div>
+  <div class="principles-grid">
+    <div class="p-card"><div class="p-icon">🫁</div><div><div class="p-name">Respiración diafragmática</div><div class="p-desc">Da soporte, estabilidad y volumen. Sin ella, la voz colapsa bajo presión.</div></div></div>
+    <div class="p-card"><div class="p-icon">⏸️</div><div><div class="p-name">La pausa intencional</div><div class="p-desc">Reemplaza los "ehh". Da peso y transmite control absoluto del discurso.</div></div></div>
+    <div class="p-card"><div class="p-icon">👁️</div><div><div class="p-name">Contacto visual real</div><div class="p-desc">Sin él, hablas al aire. Con él, hablas a personas.</div></div></div>
+    <div class="p-card"><div class="p-icon">🏗️</div><div><div class="p-name">Estructura PAS</div><div class="p-desc">Problema → Agitación → Solución. Funciona en reels, charlas y conversaciones.</div></div></div>
+    <div class="p-card"><div class="p-icon">🔥</div><div><div class="p-name">Convicción genuina</div><div class="p-desc">Hablar de lo que te apasiona supera cualquier técnica aprendida.</div></div></div>
+  </div>
+</div>
+
+<script>
+  const saved = JSON.parse(localStorage.getItem('oratoria-v2') || '{}');
+
+  // ── THEME ──
+  const html = document.documentElement;
+  const savedTheme = localStorage.getItem('oratoria-theme') || 'light';
+  html.setAttribute('data-theme', savedTheme);
+  updateToggleUI(savedTheme);
+
+  function toggleTheme() {
+    const current = html.getAttribute('data-theme');
+    const next = current === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('oratoria-theme', next);
+    updateToggleUI(next);
+  }
+
+  function updateToggleUI(theme) {
+    const icon = document.getElementById('toggle-icon');
+    const label = document.getElementById('toggle-label');
+    if (theme === 'dark') {
+      icon.textContent = '🌙';
+      label.textContent = 'Oscuro';
+    } else {
+      icon.textContent = '☀️';
+      label.textContent = 'Claro';
+    }
+  }
+
+  // ── PROGRESS ──
+  function updateProgress() {
+    const done = Object.values(saved).filter(Boolean).length;
+    document.getElementById('progress-text').textContent = done + ' de 28 días';
+    document.getElementById('progress-fill').style.width = (done / 28 * 100) + '%';
+  }
+
+  function markDone(i) {
+    saved[i] = true;
+    localStorage.setItem('oratoria-v2', JSON.stringify(saved));
+    const card = document.getElementById('day-' + i);
+    card.classList.add('done');
+    const num = card.querySelector('.day-number');
+    if (num && !isNaN(i)) num.textContent = '✓';
+    card.querySelector('.done-btn').textContent = i === 27 ? '🎉 ¡Completado!' : '✓ Completado';
+    updateProgress();
+  }
+
+  function toggleDay(i) {
+    const card = document.getElementById('day-' + i);
+    const isOpen = card.classList.contains('open');
+    document.querySelectorAll('.day-card.open').forEach(c => c.classList.remove('open'));
+    if (!isOpen) card.classList.add('open');
+  }
+
+  function showWeek(index) {
+    document.querySelectorAll('.week-content').forEach((w, i) => w.classList.toggle('active', i === index));
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === index));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Restore saved state
+  Object.keys(saved).forEach(i => {
+    if (saved[i]) {
+      const card = document.getElementById('day-' + i);
+      if (card) {
+        card.classList.add('done');
+        const num = card.querySelector('.day-number');
+        if (num && !isNaN(Number(i))) num.textContent = '✓';
+        const btn = card.querySelector('.done-btn');
+        if (btn) btn.textContent = +i === 27 ? '🎉 ¡Completado!' : '✓ Completado';
+      }
+    }
+  });
+
+  updateProgress();
+</script>
+</body>
+</html>
